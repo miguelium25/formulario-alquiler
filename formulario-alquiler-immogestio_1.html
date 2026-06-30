@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solicitud de alquiler · Immogestió</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --brand: #1a4a3a;
+    --brand-light: #e8f2ee;
+    --brand-mid: #2d7a5f;
+    --accent: #c8a96e;
+    --text: #1c1c1c;
+    --text-soft: #5a5a5a;
+    --text-muted: #9a9a9a;
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --border: #e0ddd7;
+    --border-focus: #2d7a5f;
+    --radius: 8px;
+    --error: #c0392b;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .page-header {
+    background: var(--brand);
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+
+  .logo-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .logo-mark svg { width: 32px; height: 32px; }
+
+  .logo-text {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+  }
+
+  .logo-text span { color: var(--accent); }
+
+  .header-title {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.7);
+    font-weight: 400;
+  }
+
+  .ref-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(200,169,110,0.2);
+    border: 1px solid rgba(200,169,110,0.4);
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-top: 1rem;
+  }
+
+  .ref-badge svg { width: 12px; height: 12px; }
+
+  .form-container {
+    max-width: 620px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brand-mid);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .field {
+    margin-bottom: 1.1rem;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  label .req {
+    color: var(--brand-mid);
+    margin-left: 2px;
+  }
+
+  label .hint {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    margin-left: 4px;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="number"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--surface);
+    transition: border-color 0.15s;
+    font-family: inherit;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(45,122,95,0.1);
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239a9a9a' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  textarea { resize: vertical; min-height: 90px; line-height: 1.5; }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .radio-group, .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 2px;
+  }
+
+  .radio-group.inline, .checkbox-group.inline {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .radio-option, .checkbox-option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--text);
+    transition: all 0.12s;
+    user-select: none;
+  }
+
+  .radio-option:hover, .checkbox-option:hover {
+    border-color: var(--border-focus);
+    background: var(--brand-light);
+  }
+
+  .radio-option.selected, .checkbox-option.selected {
+    border-color: var(--brand-mid);
+    background: var(--brand-light);
+    color: var(--brand);
+    font-weight: 500;
+  }
+
+  .radio-option input, .checkbox-option input {
+    width: auto;
+    accent-color: var(--brand-mid);
+    margin: 0;
+  }
+
+  .conditional-block {
+    display: none;
+    border-left: 2px solid var(--brand-mid);
+    padding-left: 1rem;
+    margin-top: 1.1rem;
+  }
+
+  .conditional-block.visible { display: block; }
+
+  .section.conditional-section {
+    display: none;
+    border-top: 2px solid var(--brand-light);
+  }
+
+  .section.conditional-section.visible { display: block; }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 1.25rem 0;
+  }
+
+  .rgpd-box {
+    background: #f9f8f5;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    font-size: 0.78rem;
+    color: var(--text-soft);
+    line-height: 1.6;
+    margin-bottom: 1.1rem;
+  }
+
+  .submit-area { text-align: center; margin-top: 1.5rem; }
+
+  .btn-submit {
+    background: var(--brand);
+    color: #fff;
+    border: none;
+    padding: 13px 2.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 0.01em;
+    transition: background 0.15s, transform 0.1s;
+    font-family: inherit;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .btn-submit:hover { background: var(--brand-mid); }
+  .btn-submit:active { transform: scale(0.98); }
+
+  .submit-note {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.75rem;
+  }
+
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+
+  .success-screen.visible { display: block; }
+
+  .success-icon {
+    width: 56px;
+    height: 56px;
+    background: var(--brand-light);
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .success-icon svg { width: 28px; height: 28px; stroke: var(--brand-mid); }
+
+  .success-screen h2 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--brand);
+    margin-bottom: 0.75rem;
+  }
+
+  .success-screen p {
+    color: var(--text-soft);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--brand-mid);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .field-error {
+    font-size: 0.76rem;
+    color: var(--error);
+    margin-top: 4px;
+    display: none;
+  }
+
+  input.invalid, select.invalid, textarea.invalid {
+    border-color: var(--error);
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="page-header">
+  <div class="logo-mark">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="8" fill="rgba(255,255,255,0.1)"/>
+      <path d="M16 6L26 12V20L16 26L6 20V12L16 6Z" stroke="#c8a96e" stroke-width="1.5" fill="none"/>
+      <circle cx="16" cy="16" r="4" fill="#c8a96e"/>
+    </svg>
+    <span class="logo-text">Immo<span>gestió</span></span>
+  </div>
+  <div class="header-title">Solicitud de alquiler</div>
+  <div class="ref-badge" id="refBadge" style="display:none">
+    <svg viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="refLabel">–</span>
+  </div>
+</div>
+
+<div class="form-container">
+
+  <div id="formWrapper">
+
+    <!-- Bloque 1: Identificación -->
+    <div class="section">
+      <div class="section-title">Tus datos de contacto</div>
+
+      <div class="field" style="display:none">
+        <label>Referencia del piso</label>
+        <input type="text" id="referencia" name="referencia">
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Nombre <span class="req">*</span></label>
+          <input type="text" id="nombre" name="nombre" placeholder="Tu nombre">
+          <div class="field-error" id="err-nombre">Campo obligatorio</div>
+        </div>
+        <div class="field">
+          <label>Apellidos <span class="req">*</span></label>
+          <input type="text" id="apellidos" name="apellidos" placeholder="Tus apellidos">
+          <div class="field-error" id="err-apellidos">Campo obligatorio</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Teléfono <span class="req">*</span></label>
+        <input type="tel" id="telefono" name="telefono" placeholder="6XX XXX XXX">
+        <div class="field-error" id="err-telefono">Campo obligatorio</div>
+      </div>
+    </div>
+
+    <!-- Bloque 2: Ocupantes -->
+    <div class="section">
+      <div class="section-title">Quién vivirá en el piso</div>
+
+      <div class="field">
+        <label>¿Cuántas personas viviréis en el piso? <span class="req">*</span></label>
+        <select id="numPersonas" name="numPersonas">
+          <option value="">Selecciona...</option>
+          <option value="1">1 persona</option>
+          <option value="2">2 personas</option>
+          <option value="3">3 personas</option>
+          <option value="4">4 personas</option>
+          <option value="5">5 o más</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Bloque 3: Solicitante principal -->
+    <div class="section">
+      <div class="section-title">Solicitante principal</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Edad <span class="req">*</span></label>
+          <input type="number" id="edad" name="edad" placeholder="Ej: 32" min="18" max="99">
+          <div class="field-error" id="err-edad">Campo obligatorio</div>
+        </div>
+        <div class="field">
+          <label>Ingresos mensuales netos (€) <span class="req">*</span></label>
+          <input type="number" id="ingresos" name="ingresos" placeholder="Ej: 1800" min="0">
+          <div class="field-error" id="err-ingresos">Campo obligatorio</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Situación laboral <span class="req">*</span></label>
+        <div class="radio-group" id="situacion-group">
+          <label class="radio-option"><input type="radio" name="situacion" value="indefinido"> Empleado/a contrato indefinido</label>
+          <label class="radio-option"><input type="radio" name="situacion" value="temporal"> Empleado/a contrato temporal</label>
+          <label class="radio-option"><input type="radio" name="situacion" value="autonomo"> Autónomo/a</label>
+          <label class="radio-option"><input type="radio" name="situacion" value="estudiante"> Estudiante</label>
+          <label class="radio-option"><input type="radio" name="situacion" value="otro"> Otro</label>
+        </div>
+        <div class="field-error" id="err-situacion">Selecciona una opción</div>
+      </div>
+
+      <div class="field">
+          <label>Antigüedad en la empresa <span class="hint">(años)</span></label>
+          <input type="number" id="antiguedad" name="antiguedad" placeholder="Ej: 3" min="0">
+      </div>
+    </div>
+
+    <!-- Bloque 4: Persona 2 (condicional) -->
+    <div class="section conditional-section" id="seccionPersona2">
+      <div class="section-title">Persona 2</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Nombre <span class="req">*</span></label>
+          <input type="text" id="nombre2" name="nombre2" placeholder="Nombre">
+        </div>
+        <div class="field">
+          <label>Apellidos <span class="req">*</span></label>
+          <input type="text" id="apellidos2" name="apellidos2" placeholder="Apellidos">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Edad <span class="req">*</span></label>
+          <input type="number" id="edad2" name="edad2" placeholder="Ej: 29" min="18" max="99">
+        </div>
+        <div class="field">
+          <label>Ingresos mensuales netos (€) <span class="req">*</span></label>
+          <input type="number" id="ingresos2" name="ingresos2" placeholder="Ej: 1600" min="0">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Situación laboral <span class="req">*</span></label>
+        <div class="radio-group" id="situacion2-group">
+          <label class="radio-option"><input type="radio" name="situacion2" value="indefinido"> Empleado/a contrato indefinido</label>
+          <label class="radio-option"><input type="radio" name="situacion2" value="temporal"> Empleado/a contrato temporal</label>
+          <label class="radio-option"><input type="radio" name="situacion2" value="autonomo"> Autónomo/a</label>
+          <label class="radio-option"><input type="radio" name="situacion2" value="estudiante"> Estudiante</label>
+          <label class="radio-option"><input type="radio" name="situacion2" value="otro"> Otro</label>
+        </div>
+      </div>
+
+        <div class="field">
+          <label>Antigüedad <span class="hint">(años)</span></label>
+          <input type="number" id="antiguedad2" name="antiguedad2" placeholder="Ej: 2" min="0">
+        </div>
+    </div>
+
+    <!-- Bloque 5: Mascotas -->
+    <div class="section">
+      <div class="section-title">Mascotas</div>
+
+      <div class="field">
+        <label>¿Tienes mascotas? <span class="req">*</span></label>
+        <div class="radio-group inline" id="mascotas-group">
+          <label class="radio-option"><input type="radio" name="mascotas" value="si"> Sí</label>
+          <label class="radio-option"><input type="radio" name="mascotas" value="no"> No</label>
+        </div>
+        <div class="field-error" id="err-mascotas">Selecciona una opción</div>
+      </div>
+
+      <div class="conditional-block" id="blockMascotas">
+        <div class="field">
+          <label>¿Qué mascotas tienes?</label>
+          <input type="text" id="queMascotas" name="queMascotas" placeholder="Ej: 1 perro mediano, 1 gato">
+        </div>
+      </div>
+    </div>
+
+    <!-- Bloque 6: Comentarios -->
+    <div class="section">
+      <div class="section-title">Comentarios adicionales</div>
+      <div class="field">
+        <textarea id="comentarios" name="comentarios" placeholder="¿Quieres añadir algo que consideres relevante?"></textarea>
+      </div>
+    </div>
+
+    <!-- Bloque 7: RGPD y envío -->
+    <div class="section">
+      <div class="section-title">Protección de datos</div>
+
+      <div class="rgpd-box">
+        De acuerdo con lo establecido en el artículo 7 del Reglamento (UE) 2016/679 del Parlamento Europeo y del Consejo, de 27 de abril de 2016, relativo a la protección de las personas físicas en lo que respecta al tratamiento de datos personales y a la libre circulación de estos datos, el interesado concede el consentimiento libre y expreso en el tratamiento de sus datos personales, por parte del tratamiento de Immogestió.
+      </div>
+
+      <div class="field">
+        <label class="checkbox-option" id="rgpdCheck" style="cursor:pointer">
+          <input type="checkbox" id="autoriza" name="autoriza" style="width:auto; accent-color: var(--brand-mid)">
+          Confirmo que los datos proporcionados son correctos y autorizo su uso para evaluar la solicitud de alquiler. <span class="req">*</span>
+        </label>
+        <div class="field-error" id="err-autoriza">Debes aceptar para continuar</div>
+      </div>
+
+      <div class="submit-area">
+        <button type="button" class="btn-submit" id="btnSubmit">Enviar solicitud</button>
+        <div class="submit-note">Tus datos se tratarán de forma confidencial</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Pantalla de éxito -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">
+      <svg viewBox="0 0 28 28" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 14l6 6L23 8"/>
+      </svg>
+    </div>
+    <h2>Solicitud enviada</h2>
+    <p>Hemos recibido tu solicitud. En breve nos pondremos en contacto contigo para los siguientes pasos.</p>
+  </div>
+
+</div>
+
+<script>
+(function() {
+
+  // — Leer referencia de la URL —
+  const params = new URLSearchParams(window.location.search);
+  const ref = params.get('ref') || params.get('referencia') || params.get('entry.1598826630') || '';
+  if (ref) {
+    document.getElementById('referencia').value = ref;
+    const badge = document.getElementById('refBadge');
+    document.getElementById('refLabel').textContent = ref;
+    badge.style.display = 'inline-flex';
+  }
+
+  // — Lógica condicional: personas —
+  document.getElementById('numPersonas').addEventListener('change', function() {
+    const n = parseInt(this.value) || 0;
+    const sec = document.getElementById('seccionPersona2');
+    if (n >= 2) {
+      sec.classList.add('visible');
+    } else {
+      sec.classList.remove('visible');
+    }
+    updateProgress();
+  });
+
+  // — Lógica condicional: mascotas —
+  document.querySelectorAll('input[name="mascotas"]').forEach(r => {
+    r.addEventListener('change', function() {
+      const block = document.getElementById('blockMascotas');
+      if (this.value === 'si') {
+        block.classList.add('visible');
+      } else {
+        block.classList.remove('visible');
+      }
+    });
+  });
+
+  // — Estilo visual para radio/checkbox —
+  document.querySelectorAll('.radio-option input[type="radio"]').forEach(input => {
+    input.addEventListener('change', function() {
+      const group = this.closest('.radio-group, .radio-group.inline');
+      if (group) {
+        group.querySelectorAll('.radio-option').forEach(opt => opt.classList.remove('selected'));
+      }
+      this.closest('.radio-option').classList.add('selected');
+      updateProgress();
+    });
+  });
+
+  document.getElementById('autoriza').addEventListener('change', function() {
+    const opt = this.closest('.checkbox-option');
+    if (opt) opt.classList.toggle('selected', this.checked);
+  });
+
+  // — Barra de progreso —
+  function updateProgress() {
+    const required = ['nombre','apellidos','telefono','edad','ingresos','numPersonas'];
+    let filled = 0;
+    required.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.value.trim()) filled++;
+    });
+    const hasSituacion = document.querySelector('input[name="situacion"]:checked');
+    if (hasSituacion) filled++;
+    const pct = Math.min(95, Math.round((filled / (required.length + 1)) * 95));
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  document.querySelectorAll('input, select, textarea').forEach(el => {
+    el.addEventListener('input', updateProgress);
+    el.addEventListener('change', updateProgress);
+  });
+
+  // — Validación —
+  function validate() {
+    let ok = true;
+
+    const required = {
+      nombre: 'err-nombre',
+      apellidos: 'err-apellidos',
+      telefono: 'err-telefono',
+      edad: 'err-edad',
+      ingresos: 'err-ingresos',
+    };
+
+    Object.entries(required).forEach(([id, errId]) => {
+      const el = document.getElementById(id);
+      const err = document.getElementById(errId);
+      if (!el.value.trim()) {
+        el.classList.add('invalid');
+        if (err) err.style.display = 'block';
+        ok = false;
+      } else {
+        el.classList.remove('invalid');
+        if (err) err.style.display = 'none';
+      }
+    });
+
+    // Situación laboral
+    const sitOk = document.querySelector('input[name="situacion"]:checked');
+    const errSit = document.getElementById('err-situacion');
+    if (!sitOk) {
+      errSit.style.display = 'block';
+      ok = false;
+    } else {
+      errSit.style.display = 'none';
+    }
+
+    // Mascotas
+    const mascOk = document.querySelector('input[name="mascotas"]:checked');
+    const errMasc = document.getElementById('err-mascotas');
+    if (!mascOk) {
+      errMasc.style.display = 'block';
+      ok = false;
+    } else {
+      errMasc.style.display = 'none';
+    }
+
+    // Autorización RGPD
+    const autoriza = document.getElementById('autoriza');
+    const errAut = document.getElementById('err-autoriza');
+    if (!autoriza.checked) {
+      errAut.style.display = 'block';
+      ok = false;
+    } else {
+      errAut.style.display = 'none';
+    }
+
+    return ok;
+  }
+
+  // — Envío —
+  document.getElementById('btnSubmit').addEventListener('click', function() {
+    if (!validate()) {
+      const firstErr = document.querySelector('.invalid, .field-error[style*="block"]');
+      if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // Recoger datos
+    const data = {
+      referencia: document.getElementById('referencia').value,
+      nombre: document.getElementById('nombre').value,
+      apellidos: document.getElementById('apellidos').value,
+      telefono: document.getElementById('telefono').value,
+      numPersonas: document.getElementById('numPersonas').value,
+      edad: document.getElementById('edad').value,
+      ingresos: document.getElementById('ingresos').value,
+      situacion: document.querySelector('input[name="situacion"]:checked')?.value,
+      antiguedad: document.getElementById('antiguedad').value,
+      nombre2: document.getElementById('nombre2').value,
+      apellidos2: document.getElementById('apellidos2').value,
+      edad2: document.getElementById('edad2').value,
+      ingresos2: document.getElementById('ingresos2').value,
+      situacion2: document.querySelector('input[name="situacion2"]:checked')?.value,
+      antiguedad2: document.getElementById('antiguedad2').value,
+      mascotas: document.querySelector('input[name="mascotas"]:checked')?.value,
+      queMascotas: document.getElementById('queMascotas').value,
+      comentarios: document.getElementById('comentarios').value,
+      timestamp: new Date().toISOString(),
+    };
+
+    const btn = document.getElementById('btnSubmit');
+    btn.disabled = true;
+    btn.textContent = 'Enviando...';
+
+    fetch('https://n8n.gotoia.es/webhook/631fff14-0735-484d-9cda-467fb53cecfb', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    })
+    .then(function(res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('formWrapper').style.display = 'none';
+      document.getElementById('successScreen').classList.add('visible');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    })
+    .catch(function() {
+      btn.disabled = false;
+      btn.textContent = 'Enviar solicitud';
+      alert('Ha habido un problema al enviar. Por favor, inténtalo de nuevo.');
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
